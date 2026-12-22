@@ -114,9 +114,16 @@ const FOCUSABLE_SELECTOR = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "video[controls]",
+  "audio[controls]",
   "[contenteditable='true']",
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
+
+/** Radix dialogs, sheets, and alert dialogs set this while they are open. */
+const OPEN_MODAL_SELECTOR = "[role='dialog'][data-state='open'], [role='alertdialog'][data-state='open']";
+
+const tourMediaClass = "aspect-video max-h-[min(38dvh,11rem)] w-full object-cover";
 
 export type TourImage = {
   type: "image";
@@ -253,7 +260,7 @@ function TourStepMedia({
         data-slot="tour-media"
         src={media.src}
         alt={media.alt}
-        className="aspect-video w-full shrink-0 object-cover"
+        className={tourMediaClass}
         onLoad={onReady}
       />
     );
@@ -268,7 +275,8 @@ function TourStepMedia({
       controls
       playsInline
       preload="metadata"
-      className="aspect-video w-full shrink-0 bg-black object-contain"
+      tabIndex={0}
+      className={cn(tourMediaClass, "bg-black object-contain")}
       onLoadedMetadata={onReady}
     />
   );
@@ -278,6 +286,14 @@ function listTourFocusable(card: HTMLElement) {
   return [...card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
     (node) => node.getClientRects().length > 0,
   );
+}
+
+/** A portaled dialog opened from a step sits outside the card. Leave its focus alone. */
+function hasOpenForeignModal(card: HTMLElement) {
+  for (const node of document.querySelectorAll<HTMLElement>(OPEN_MODAL_SELECTOR)) {
+    if (node !== card && !card.contains(node)) return true;
+  }
+  return false;
 }
 
 export function Tour({
@@ -519,6 +535,7 @@ export function Tour({
     const onFocusIn = (event: FocusEvent) => {
       const card = cardRef.current;
       if (!card || !(event.target instanceof Node) || card.contains(event.target)) return;
+      if (hasOpenForeignModal(card)) return;
       const focusable = listTourFocusable(card);
       const first = focusable[0] ?? card;
       const last = focusable[focusable.length - 1] ?? card;
@@ -665,11 +682,12 @@ export function Tour({
           data-slot="tour-card-surface"
           className={tourSurfaceVariants({ variant })}
         />
-        <div className="relative z-[1] flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="relative z-[1] flex min-h-0 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain">
         {current.media ? (
           <TourStepMedia key={current.media.src} media={current.media} onReady={measure} />
         ) : null}
-        <div className="flex min-h-0 flex-col gap-3 overflow-hidden p-4">
+        <div className={cn("flex flex-col gap-3 px-4", current.media ? "pb-1" : "pt-4")}>
         {showProgress ? (
           <div className="flex flex-col gap-2">
             <p className="text-xs glass-chrome-text-muted" aria-live="polite">
@@ -688,7 +706,7 @@ export function Tour({
             </div>
           </div>
         ) : null}
-        <div className="flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain">
+        <div className="flex flex-col gap-1.5">
           <h2 id={titleId} data-slot="tour-title" className="text-sm font-semibold leading-none">
             {current.title}
           </h2>
@@ -702,7 +720,9 @@ export function Tour({
             </div>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-2">
+        </div>
+        </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-4 pt-3">
           {showSkip ? (
             <Button
               type="button"
@@ -737,7 +757,6 @@ export function Tour({
               {isLast ? copy.finish : copy.next}
             </Button>
           </div>
-        </div>
         </div>
         </div>
       </div>
