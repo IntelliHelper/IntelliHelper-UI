@@ -61,7 +61,6 @@ export function ThemeSwitcher({ variant = "default" }: ThemeSwitcherProps) {
             type="button"
             onClick={() => setTheme(t.id)}
             aria-pressed={isActive}
-            aria-label={`Switch to ${t.label} theme`}
             title={t.description}
             className={cn(
               "group relative flex shrink-0 flex-col overflow-hidden rounded-xl text-left transition-all duration-200",

@@ -71,7 +71,7 @@ export function GithubStars({ className, compact = false }: GithubStarsProps) {
       target="_blank"
       rel="noopener noreferrer"
       className={className}
-      aria-label={`${stars} GitHub stars`}
+      aria-label={`${formatStars(stars)} stars on GitHub`}
     >
       {compact ? (
         <>

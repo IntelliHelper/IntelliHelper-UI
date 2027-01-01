@@ -5,8 +5,10 @@ const nextConfig = {
   experimental: {
     // Tree-shake barrel imports from the design system (critical for mobile TBT)
     optimizePackageImports: ["@intelli/ui", "@intelli/themes", "@intelli/utils"],
-    // Inline critical CSS + defer the rest (render-blocking CSS audit)
-    optimizeCss: true,
+    // Inline the stylesheet into <head> so first paint never waits on a
+    // render-blocking CSS request (app-router-native; optimizeCss/critters
+    // only runs for the pages router).
+    inlineCss: true,
   },
   async redirects() {
     return [
@@ -40,11 +42,12 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+              // Cloudflare Web Analytics beacon is injected at the edge.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data:",
-              "connect-src 'self' https://api.github.com",
+              "connect-src 'self' https://api.github.com https://cloudflareinsights.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
