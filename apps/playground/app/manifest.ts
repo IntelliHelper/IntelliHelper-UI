@@ -22,13 +22,13 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["developer tools", "productivity", "utilities", "education"],
     icons: [
       {
-        src: "/icon",
+        src: "/icon.png",
         sizes: "32x32",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/apple-icon",
+        src: "/apple-icon.png",
         sizes: "180x180",
         type: "image/png",
         purpose: "any",
